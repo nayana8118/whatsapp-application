@@ -1,0 +1,6 @@
+{
+  "name": "WhatsBulk",
+  "description": "WhatsApp bulk personalized messaging and campaign manager with contact grouping, Cloud API integration, direct intent queue, variable personalization, and anti-spam safeguards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

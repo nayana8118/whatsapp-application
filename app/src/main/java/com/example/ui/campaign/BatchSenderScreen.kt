@@ -2,7 +2,7 @@ package com.example.ui.campaign
 
 import android.net.Uri
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +26,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.HourglassBottom
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
@@ -53,7 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,21 +66,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.RecipientStatus
 import com.example.service.WhatsAppIntentHelper
 import com.example.ui.components.RecipientStatusBadge
-import com.example.ui.theme.BentoAlertBg
-import com.example.ui.theme.BentoAlertText
-import com.example.ui.theme.BentoBackground
-import com.example.ui.theme.BentoBorder
-import com.example.ui.theme.BentoPurpleContainer
-import com.example.ui.theme.BentoPurpleDeep
-import com.example.ui.theme.BentoPurpleLight
-import com.example.ui.theme.BentoPurplePrimary
-import com.example.ui.theme.BentoSecondaryContainer
-import com.example.ui.theme.BentoTertiaryContainer
-import com.example.ui.theme.BentoTextPrimary
-import com.example.ui.theme.BentoTextSecondary
-import com.example.ui.theme.BentoTrack
+import com.example.ui.theme.EmeraldDark
+import com.example.ui.theme.EmeraldLight
+import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.StatusFailed
 import com.example.ui.theme.StatusRead
+import com.example.ui.theme.StatusSent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,16 +95,13 @@ fun BatchSenderScreen(
                     Column {
                         Text(
                             text = "WhatsApp Intent Queue",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            ),
-                            color = BentoPurpleDeep
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
                             text = campaign?.name ?: "Campaign Queue",
                             style = MaterialTheme.typography.labelSmall,
-                            color = BentoTextSecondary
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
                     }
                 },
@@ -119,21 +110,20 @@ fun BatchSenderScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = BentoPurpleDeep
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BentoBackground
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         },
-        containerColor = BentoBackground,
         modifier = modifier
     ) { innerPadding ->
         if (campaign == null) {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = BentoPurplePrimary)
+                CircularProgressIndicator(color = EmeraldPrimary)
             }
         } else {
             LazyColumn(
@@ -143,17 +133,15 @@ fun BatchSenderScreen(
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Queue Progress Bar (Bento style)
+                // Queue Progress Bar
                 item {
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.6f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = Modifier.padding(14.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -161,35 +149,33 @@ fun BatchSenderScreen(
                             ) {
                                 Text(
                                     text = "Progress: ${uiState.sentCount + uiState.failedCount + uiState.skippedCount} of $total processed",
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = BentoTextPrimary
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                                 )
                                 Text(
                                     text = "${(progress * 100).toInt()}%",
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = BentoPurplePrimary)
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = EmeraldPrimary)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(10.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             LinearProgressIndicator(
                                 progress = { progress },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(8.dp)
-                                    .clip(CircleShape),
-                                color = BentoPurplePrimary,
-                                trackColor = BentoTrack,
-                                strokeCap = StrokeCap.Round
+                                    .clip(RoundedCornerShape(4.dp)),
+                                color = EmeraldPrimary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("✅ Sent: ${uiState.sentCount}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoPurpleDeep)
-                                Text("❌ Failed: ${uiState.failedCount}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoAlertText)
-                                Text("⏭️ Skipped: ${uiState.skippedCount}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextSecondary)
-                                Text("⏳ Pending: ${uiState.pendingCount}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoPurplePrimary)
+                                Text("✅ Sent: ${uiState.sentCount}", style = MaterialTheme.typography.labelSmall, color = StatusRead)
+                                Text("❌ Failed: ${uiState.failedCount}", style = MaterialTheme.typography.labelSmall, color = StatusFailed)
+                                Text("⏭️ Skipped: ${uiState.skippedCount}", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                Text("⏳ Pending: ${uiState.pendingCount}", style = MaterialTheme.typography.labelSmall, color = EmeraldPrimary)
                             }
                         }
                     }
@@ -199,14 +185,13 @@ fun BatchSenderScreen(
                 if (uiState.isCooldownActive) {
                     item {
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = BentoSecondaryContainer),
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.5f))
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
+                                    .padding(12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -217,17 +202,17 @@ fun BatchSenderScreen(
                                     Icon(
                                         imageVector = Icons.Filled.Timer,
                                         contentDescription = null,
-                                        tint = BentoPurpleDeep,
+                                        tint = EmeraldDark,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Text(
                                         text = "Anti-Spam Safety Pacing: ${uiState.cooldownSecondsRemaining}s",
                                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = BentoPurpleDeep
+                                        color = EmeraldDark
                                     )
                                 }
                                 TextButton(onClick = { viewModel.skipCooldown() }) {
-                                    Text("Skip Delay", color = BentoPurplePrimary, fontWeight = FontWeight.Bold)
+                                    Text("Skip Delay", color = EmeraldDark, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -239,10 +224,8 @@ fun BatchSenderScreen(
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = BentoSecondaryContainer),
-                            border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.6f)),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = EmeraldPrimary.copy(alpha = 0.12f))
                         ) {
                             Column(
                                 modifier = Modifier
@@ -254,7 +237,7 @@ fun BatchSenderScreen(
                                     modifier = Modifier
                                         .size(64.dp)
                                         .clip(CircleShape)
-                                        .background(BentoPurplePrimary),
+                                        .background(EmeraldPrimary),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(Icons.Filled.DoneAll, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
@@ -263,7 +246,6 @@ fun BatchSenderScreen(
                                 Text(
                                     text = "All Messages Processed!",
                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = BentoPurpleDeep,
                                     textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -271,15 +253,14 @@ fun BatchSenderScreen(
                                     text = "Successfully processed $total recipient messages in compliance with WhatsApp limits.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center,
-                                    color = BentoTextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Button(
                                     onClick = onNavigateBack,
-                                    colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary),
-                                    shape = RoundedCornerShape(14.dp)
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                                 ) {
-                                    Text("Return to Campaign Details", fontWeight = FontWeight.Bold)
+                                    Text("Return to Campaign Details")
                                 }
                             }
                         }
@@ -289,20 +270,18 @@ fun BatchSenderScreen(
                     item {
                         Text(
                             text = "Current Recipient (${uiState.currentIndex + 1}/$total)",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = BentoPurpleDeep
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
                     }
 
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(22.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.6f)),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                         ) {
-                            Column(modifier = Modifier.padding(18.dp)) {
+                            Column(modifier = Modifier.padding(16.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -316,21 +295,20 @@ fun BatchSenderScreen(
                                             modifier = Modifier
                                                 .size(44.dp)
                                                 .clip(CircleShape)
-                                                .background(BentoPurpleLight),
+                                                .background(EmeraldPrimary.copy(alpha = 0.15f)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(Icons.Filled.Person, contentDescription = null, tint = BentoPurpleDeep)
+                                            Icon(Icons.Filled.Person, contentDescription = null, tint = EmeraldPrimary)
                                         }
                                         Column {
                                             Text(
                                                 text = current.contactName,
-                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = BentoTextPrimary
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                                             )
                                             Text(
                                                 text = current.phoneNumber,
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = BentoTextSecondary
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -341,19 +319,17 @@ fun BatchSenderScreen(
 
                                 Text(
                                     text = "Personalized Message:",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = BentoPurpleDeep
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = BentoSecondaryContainer.copy(alpha = 0.6f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
                                         text = current.personalizedMessage,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = BentoTextPrimary,
                                         modifier = Modifier.padding(12.dp)
                                     )
                                 }
@@ -384,8 +360,8 @@ fun BatchSenderScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(54.dp),
-                                    shape = RoundedCornerShape(16.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary)
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                                 ) {
                                     Icon(Icons.Filled.Send, contentDescription = null)
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -405,31 +381,31 @@ fun BatchSenderScreen(
                                     OutlinedButton(
                                         onClick = { viewModel.markCurrentAndAdvance(context, RecipientStatus.SENT) },
                                         modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
+                                        shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = BentoPurpleDeep)
+                                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = StatusRead)
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Mark Sent", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoPurpleDeep)
+                                        Text("Mark Sent", style = MaterialTheme.typography.labelSmall)
                                     }
 
                                     OutlinedButton(
                                         onClick = { viewModel.markCurrentAndAdvance(context, RecipientStatus.SKIPPED) },
                                         modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
+                                        shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Icon(Icons.Filled.SkipNext, contentDescription = null, modifier = Modifier.size(16.dp), tint = BentoTextSecondary)
+                                        Icon(Icons.Filled.SkipNext, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Skip", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextSecondary)
+                                        Text("Skip", style = MaterialTheme.typography.labelSmall)
                                     }
 
                                     OutlinedButton(
-                                        onClick = { viewModel.markCurrentAndAdvance(context, RecipientStatus.FAILED, "Marked Failed by User") },
+                                        onClick = { viewModel.markCurrentAndAdvance(context, RecipientStatus.FAILED, "Skipped/Failed by user") },
                                         modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
+                                        shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp), tint = BentoAlertText)
+                                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp), tint = StatusFailed)
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Failed", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoAlertText)
+                                        Text("Fail", style = MaterialTheme.typography.labelSmall, color = StatusFailed)
                                     }
                                 }
                             }
@@ -437,94 +413,65 @@ fun BatchSenderScreen(
                     }
                 }
 
-                // Queue preview list
+                // Entire Recipient Queue List
                 item {
                     Text(
-                        text = "Full Queue (${uiState.recipients.size})",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = BentoPurpleDeep
+                        text = "Recipient Queue ($total)",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
                 }
 
-                itemsIndexed(uiState.recipients) { idx, itemRecipient ->
-                    val isCurrent = idx == uiState.currentIndex
-                    QueueItemCard(
-                        recipient = itemRecipient,
-                        index = idx + 1,
-                        isCurrent = isCurrent,
-                        onClick = { viewModel.jumpToIndex(idx) }
-                    )
+                itemsIndexed(uiState.recipients, key = { _, item -> item.id }) { index, recipient ->
+                    val isCurrent = index == uiState.currentIndex
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.jumpToIndex(index) },
+                        shape = RoundedCornerShape(10.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isCurrent) EmeraldPrimary.copy(alpha = 0.1f)
+                            else MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "#${index + 1}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = if (isCurrent) EmeraldPrimary else Color.Gray
+                                )
+                                Column {
+                                    Text(
+                                        text = recipient.contactName,
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    )
+                                    Text(
+                                        text = recipient.phoneNumber,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            RecipientStatusBadge(status = recipient.status)
+                        }
+                    }
                 }
 
                 item {
                     Spacer(modifier = Modifier.height(30.dp))
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun QueueItemCard(
-    recipient: com.example.data.model.CampaignRecipient,
-    index: Int,
-    isCurrent: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isCurrent) BentoPurpleContainer.copy(alpha = 0.5f)
-            else MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(1.dp, if (isCurrent) BentoPurplePrimary else BentoBorder.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = if (isCurrent) BentoPurplePrimary else BentoSecondaryContainer
-                ) {
-                    Text(
-                        text = "$index",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = if (isCurrent) Color.White else BentoPurpleDeep
-                        ),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-
-                Column {
-                    Text(
-                        text = recipient.contactName,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium),
-                        color = BentoTextPrimary
-                    )
-                    Text(
-                        text = recipient.phoneNumber,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = BentoTextSecondary
-                    )
-                }
-            }
-
-            RecipientStatusBadge(status = recipient.status)
         }
     }
 }

@@ -17,59 +17,55 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = BentoPurpleLight,
-    onPrimary = BentoPurpleDeep,
-    primaryContainer = BentoPurpleText,
-    onPrimaryContainer = BentoPurpleContainer,
-    secondary = BentoSecondaryContainer,
-    onSecondary = BentoOnSecondaryContainer,
-    secondaryContainer = Color(0xFF4A4458),
-    onSecondaryContainer = BentoSecondaryContainer,
-    tertiary = BentoTertiaryContainer,
-    onTertiary = BentoOnTertiaryContainer,
-    background = Color(0xFF141218),
-    onBackground = Color(0xFFE6E0E9),
-    surface = Color(0xFF1D1B20),
-    onSurface = Color(0xFFE6E0E9),
-    surfaceVariant = Color(0xFF49454F),
-    onSurfaceVariant = Color(0xFFCAC4D0),
-    outline = BentoBorder,
-    error = Color(0xFFF2B8B5),
-    onError = BentoAlertText,
-    errorContainer = Color(0xFF8C1D18),
-    onErrorContainer = Color(0xFFF9DEDC)
+    primary = EmeraldLight,
+    onPrimary = Color(0xFF003823),
+    primaryContainer = EmeraldDark,
+    onPrimaryContainer = LightMintContainer,
+    secondary = MintSecondary,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF1E3A34),
+    onSecondaryContainer = LightMintContainer,
+    tertiary = Color(0xFF4DD0E1),
+    onTertiary = Color(0xFF00363D),
+    background = DarkBackground,
+    onBackground = DarkTextPrimary,
+    surface = DarkSurface,
+    onSurface = DarkTextPrimary,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkTextSecondary,
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = BentoPurplePrimary,
+    primary = EmeraldPrimary,
     onPrimary = Color.White,
-    primaryContainer = BentoPurpleContainer,
-    onPrimaryContainer = BentoPurpleDeep,
-    secondary = BentoSecondary,
+    primaryContainer = LightMintContainer,
+    onPrimaryContainer = OnMintContainer,
+    secondary = MintSecondary,
     onSecondary = Color.White,
-    secondaryContainer = BentoSecondaryContainer,
-    onSecondaryContainer = BentoOnSecondaryContainer,
-    tertiary = BentoTertiary,
+    secondaryContainer = Color(0xFFCFE8E2),
+    onSecondaryContainer = Color(0xFF05201B),
+    tertiary = TealAccent,
     onTertiary = Color.White,
-    tertiaryContainer = BentoTertiaryContainer,
-    onTertiaryContainer = BentoOnTertiaryContainer,
-    background = BentoBackground,
-    onBackground = BentoTextPrimary,
-    surface = BentoSurface,
-    onSurface = BentoTextPrimary,
-    surfaceVariant = BentoSurfaceVariant,
-    onSurfaceVariant = BentoTextSecondary,
-    outline = BentoBorder,
+    background = LightBackground,
+    onBackground = LightTextPrimary,
+    surface = LightSurface,
+    onSurface = LightTextPrimary,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightTextSecondary,
     error = StatusFailed,
     onError = Color.White,
-    errorContainer = BentoAlertBg,
-    onErrorContainer = BentoAlertText
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002)
 )
 
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Use intentional Bento Grid styling
+    dynamicColor: Boolean = false, // Use intentional custom emerald branding
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -85,7 +81,7 @@ fun MyApplicationTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.background.toArgb()
+            window.statusBarColor = colorScheme.primaryContainer.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
@@ -96,4 +92,3 @@ fun MyApplicationTheme(
         content = content
     )
 }
-

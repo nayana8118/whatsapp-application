@@ -50,6 +50,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -87,19 +89,8 @@ import com.example.data.model.SendMethod
 import com.example.ui.components.OptInBadge
 import com.example.ui.components.PolicyWarningBanner
 import com.example.ui.components.VariableChipRow
-import com.example.ui.theme.BentoAlertBg
-import com.example.ui.theme.BentoAlertText
-import com.example.ui.theme.BentoBackground
-import com.example.ui.theme.BentoBorder
-import com.example.ui.theme.BentoPurpleContainer
-import com.example.ui.theme.BentoPurpleDeep
-import com.example.ui.theme.BentoPurpleLight
-import com.example.ui.theme.BentoPurplePrimary
-import com.example.ui.theme.BentoPurpleText
-import com.example.ui.theme.BentoSecondaryContainer
-import com.example.ui.theme.BentoTertiaryContainer
-import com.example.ui.theme.BentoTextPrimary
-import com.example.ui.theme.BentoTextSecondary
+import com.example.ui.theme.EmeraldDark
+import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.StatusFailed
 import com.example.ui.theme.StatusRead
 import com.example.ui.theme.StatusSent
@@ -135,19 +126,15 @@ fun CreateCampaignScreen(
                 title = {
                     Text(
                         text = "Create Campaign",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp
-                        ),
-                        color = BentoPurpleDeep
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BentoBackground
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         },
-        containerColor = BentoBackground,
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
@@ -158,7 +145,7 @@ fun CreateCampaignScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 PolicyWarningBanner()
             }
 
@@ -168,10 +155,10 @@ fun CreateCampaignScreen(
                     value = uiState.campaignName,
                     onValueChange = { viewModel.onNameChange(it) },
                     label = { Text("Campaign Name") },
-                    placeholder = { Text("e.g. VIP Summer Announcement", color = BentoTextSecondary) },
+                    placeholder = { Text("e.g. VIP Summer Discount Announcement") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(12.dp)
                 )
             }
 
@@ -184,16 +171,15 @@ fun CreateCampaignScreen(
                 ) {
                     Text(
                         text = "Message Content",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = BentoPurpleDeep
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
                     OutlinedButton(
                         onClick = { showTemplatePicker = true },
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) {
-                        Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.size(16.dp), tint = BentoPurplePrimary)
+                        Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Use Template", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = BentoPurplePrimary)
+                        Text("Use Template", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -203,13 +189,13 @@ fun CreateCampaignScreen(
                 OutlinedTextField(
                     value = uiState.messageText,
                     onValueChange = { viewModel.onMessageChange(it) },
-                    label = { Text("Message Body (supports {name}, {company})") },
+                    label = { Text("Message Body (supports variables)") },
                     minLines = 4,
                     maxLines = 8,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(12.dp),
                     supportingText = {
-                        Text("${uiState.messageText.length} characters • ${uiState.selectedContactIds.size} recipients", color = BentoTextSecondary)
+                        Text("${uiState.messageText.length} characters • ${uiState.selectedContactIds.size} recipients")
                     }
                 )
             }
@@ -225,12 +211,9 @@ fun CreateCampaignScreen(
 
             // Media Attachment
             item {
-                Card(
+                OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.6f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Row(
                         modifier = Modifier
@@ -246,38 +229,32 @@ fun CreateCampaignScreen(
                             Icon(
                                 imageVector = Icons.Filled.Image,
                                 contentDescription = null,
-                                tint = BentoPurplePrimary
+                                tint = EmeraldPrimary
                             )
                             Column {
                                 Text(
                                     text = if (uiState.mediaUri != null) "Media Attached" else "Attach Media (Optional)",
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = BentoTextPrimary
+                                    style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
                                     text = if (uiState.mediaUri != null) "Image ready to send with message" else "Select image from storage",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = BentoTextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
                         if (uiState.mediaUri != null) {
                             IconButton(onClick = { viewModel.setMediaAttachment(null, null) }) {
-                                Icon(Icons.Filled.Clear, contentDescription = "Remove Media", tint = BentoAlertText)
+                                Icon(Icons.Filled.Clear, contentDescription = "Remove Media", tint = StatusFailed)
                             }
                         } else {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = BentoSecondaryContainer,
-                                modifier = Modifier.clickable { mediaPickerLauncher.launch("image/*") }
+                            Button(
+                                onClick = { mediaPickerLauncher.launch("image/*") },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                                shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text(
-                                    text = "Browse",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = BentoPurpleDeep,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                                )
+                                Text("Browse", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -288,8 +265,7 @@ fun CreateCampaignScreen(
             item {
                 Text(
                     text = "Delivery Method",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = BentoPurpleDeep
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }
 
@@ -299,21 +275,20 @@ fun CreateCampaignScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // Mode A Card
-                    Card(
+                    OutlinedCard(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { viewModel.onSendMethodChange(SendMethod.DIRECT_INTENT) },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(
                             width = if (uiState.sendMethod == SendMethod.DIRECT_INTENT) 2.dp else 1.dp,
-                            color = if (uiState.sendMethod == SendMethod.DIRECT_INTENT) BentoPurplePrimary else BentoBorder.copy(alpha = 0.6f)
+                            color = if (uiState.sendMethod == SendMethod.DIRECT_INTENT) EmeraldPrimary else MaterialTheme.colorScheme.outlineVariant
                         ),
                         colors = CardDefaults.cardColors(
                             containerColor = if (uiState.sendMethod == SendMethod.DIRECT_INTENT)
-                                BentoPurpleContainer.copy(alpha = 0.4f)
+                                EmeraldPrimary.copy(alpha = 0.08f)
                             else MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        )
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(
@@ -321,38 +296,37 @@ fun CreateCampaignScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Filled.Send, contentDescription = null, tint = BentoPurpleDeep)
+                                Icon(Icons.Filled.Send, contentDescription = null, tint = EmeraldPrimary)
                                 if (uiState.sendMethod == SendMethod.DIRECT_INTENT) {
-                                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = BentoPurplePrimary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(16.dp))
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("WhatsApp Intent", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextPrimary)
+                            Text("Mode A: WhatsApp Intent", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                "Uses standard WhatsApp App queue. No API key needed.",
+                                "Uses standard WhatsApp App / Business intent queue. No API key needed.",
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = BentoTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
                     // Mode B Card
-                    Card(
+                    OutlinedCard(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { viewModel.onSendMethodChange(SendMethod.CLOUD_API) },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(
                             width = if (uiState.sendMethod == SendMethod.CLOUD_API) 2.dp else 1.dp,
-                            color = if (uiState.sendMethod == SendMethod.CLOUD_API) BentoPurplePrimary else BentoBorder.copy(alpha = 0.6f)
+                            color = if (uiState.sendMethod == SendMethod.CLOUD_API) EmeraldPrimary else MaterialTheme.colorScheme.outlineVariant
                         ),
                         colors = CardDefaults.cardColors(
                             containerColor = if (uiState.sendMethod == SendMethod.CLOUD_API)
-                                BentoPurpleContainer.copy(alpha = 0.4f)
+                                EmeraldPrimary.copy(alpha = 0.08f)
                             else MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        )
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(
@@ -360,18 +334,18 @@ fun CreateCampaignScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Filled.Shield, contentDescription = null, tint = BentoPurpleDeep)
+                                Icon(Icons.Filled.Shield, contentDescription = null, tint = StatusSent)
                                 if (uiState.sendMethod == SendMethod.CLOUD_API) {
-                                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = BentoPurplePrimary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(16.dp))
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("Cloud API", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextPrimary)
+                            Text("Mode B: Cloud API", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                "Official Meta WhatsApp Business Cloud API with Phone ID.",
+                                "Official Meta WhatsApp Business Cloud API. Requires Phone ID & Token.",
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = BentoTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -388,25 +362,24 @@ fun CreateCampaignScreen(
                     Column {
                         Text(
                             text = "Target Recipients (${uiState.selectedContactIds.size})",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = BentoPurpleDeep
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
                         if (uiState.nonOptedInCount > 0) {
                             Text(
                                 text = "⚠️ ${uiState.nonOptedInCount} non-opted-in contacts in selection",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = BentoAlertText
+                                color = StatusFailed
                             )
                         }
                     }
 
                     OutlinedButton(
                         onClick = { showRecipientSelectDialog = true },
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) {
-                        Icon(Icons.Filled.People, contentDescription = null, modifier = Modifier.size(16.dp), tint = BentoPurplePrimary)
+                        Icon(Icons.Filled.People, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Select (${uiState.selectedContactIds.size})", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = BentoPurplePrimary)
+                        Text("Select (${uiState.selectedContactIds.size})", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -420,26 +393,16 @@ fun CreateCampaignScreen(
                     FilterChip(
                         selected = false,
                         onClick = { viewModel.selectAll(enforceOptIn = uiState.settings.enforceOptInOnly) },
-                        label = { Text("Select All Opted-In", fontWeight = FontWeight.Bold) },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = BentoTertiaryContainer,
-                            labelColor = BentoPurpleDeep
-                        )
+                        label = { Text("Select All Opted-In") },
+                        colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     )
 
                     uiState.groups.forEach { group ->
                         FilterChip(
                             selected = uiState.targetGroup == group.name,
                             onClick = { viewModel.selectByGroup(group.name, enforceOptIn = uiState.settings.enforceOptInOnly) },
-                            label = { Text("+ ${group.name}", fontWeight = FontWeight.SemiBold) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = BentoSecondaryContainer,
-                                labelColor = BentoPurpleDeep,
-                                selectedContainerColor = BentoPurpleDeep,
-                                selectedLabelColor = Color.White
-                            )
+                            label = { Text("+ ${group.name}") },
+                            colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         )
                     }
 
@@ -447,12 +410,8 @@ fun CreateCampaignScreen(
                         FilterChip(
                             selected = false,
                             onClick = { viewModel.clearSelection() },
-                            label = { Text("Clear Selection", fontWeight = FontWeight.Bold) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = BentoAlertBg,
-                                labelColor = BentoAlertText
-                            )
+                            label = { Text("Clear Selection") },
+                            colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f))
                         )
                     }
                 }
@@ -462,14 +421,12 @@ fun CreateCampaignScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = BentoSecondaryContainer.copy(alpha = 0.5f)
-                    ),
-                    border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.5f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    )
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(14.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -477,25 +434,25 @@ fun CreateCampaignScreen(
                             Icon(
                                 imageVector = Icons.Filled.AutoAwesome,
                                 contentDescription = null,
-                                tint = BentoPurplePrimary,
+                                tint = EmeraldPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = "Live Personalized Preview:",
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = BentoPurpleDeep
+                                color = EmeraldPrimary
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(10.dp),
                             color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = uiState.previewText,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = BentoTextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
@@ -508,8 +465,8 @@ fun CreateCampaignScreen(
                 item {
                     Text(
                         text = "Error: $err",
-                        color = BentoAlertText,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+                        color = StatusFailed,
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
@@ -531,8 +488,8 @@ fun CreateCampaignScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                 ) {
                     if (uiState.isCreating) {
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
@@ -557,7 +514,7 @@ fun CreateCampaignScreen(
     if (showTemplatePicker) {
         AlertDialog(
             onDismissRequest = { showTemplatePicker = false },
-            title = { Text("Select Message Template", fontWeight = FontWeight.Bold, color = BentoPurpleDeep) },
+            title = { Text("Select Message Template") },
             text = {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
@@ -571,9 +528,8 @@ fun CreateCampaignScreen(
                                     viewModel.applyTemplate(template)
                                     showTemplatePicker = false
                                 },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = BentoSecondaryContainer.copy(alpha = 0.5f)),
-                            border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.5f))
+                            shape = RoundedCornerShape(10.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(
@@ -583,17 +539,16 @@ fun CreateCampaignScreen(
                                 ) {
                                     Text(
                                         text = template.title,
-                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = BentoTextPrimary
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
-                                        color = BentoPurpleLight
+                                        color = EmeraldPrimary.copy(alpha = 0.15f)
                                     ) {
                                         Text(
                                             text = template.category,
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = BentoPurpleDeep,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = EmeraldPrimary,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -602,8 +557,8 @@ fun CreateCampaignScreen(
                                 Text(
                                     text = template.content,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = BentoTextSecondary,
-                                    maxLines = 2
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 3
                                 )
                             }
                         }
@@ -613,57 +568,47 @@ fun CreateCampaignScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showTemplatePicker = false }) {
-                    Text("Close", color = BentoPurpleDeep)
+                    Text("Close")
                 }
             }
         )
     }
 
-    // Recipient Selection Dialog
+    // Recipient Select Sheet / Dialog
     if (showRecipientSelectDialog) {
         AlertDialog(
             onDismissRequest = { showRecipientSelectDialog = false },
-            title = { Text("Select Recipients", fontWeight = FontWeight.Bold, color = BentoPurpleDeep) },
+            title = { Text("Select Recipients (${uiState.selectedContactIds.size}/${uiState.allContacts.size})") },
             text = {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(350.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     items(uiState.allContacts, key = { it.id }) { contact ->
                         val isSelected = uiState.selectedContactIds.contains(contact.id)
-                        Card(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { viewModel.toggleContactSelection(contact.id) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) BentoPurpleContainer.copy(alpha = 0.5f)
-                                else MaterialTheme.colorScheme.surface
-                            ),
-                            border = BorderStroke(1.dp, if (isSelected) BentoPurplePrimary else BentoBorder.copy(alpha = 0.5f))
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (isSelected) EmeraldPrimary.copy(alpha = 0.1f) else Color.Transparent)
+                                .clickable { viewModel.toggleContactSelection(contact.id) }
+                                .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Checkbox(
-                                    checked = isSelected,
-                                    onCheckedChange = { viewModel.toggleContactSelection(contact.id) },
-                                    colors = CheckboxDefaults.colors(checkedColor = BentoPurplePrimary)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Text(contact.name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextPrimary)
-                                        OptInBadge(isOptedIn = contact.isOptedIn)
-                                    }
-                                    Text(contact.phoneNumber, style = MaterialTheme.typography.bodySmall, color = BentoTextSecondary)
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = { viewModel.toggleContactSelection(contact.id) },
+                                colors = CheckboxDefaults.colors(checkedColor = EmeraldPrimary)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(contact.name, style = MaterialTheme.typography.titleSmall)
+                                    OptInBadge(isOptedIn = contact.isOptedIn)
                                 }
+                                Text(contact.phoneNumber, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -672,57 +617,112 @@ fun CreateCampaignScreen(
             confirmButton = {
                 Button(
                     onClick = { showRecipientSelectDialog = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary),
-                    shape = RoundedCornerShape(12.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                 ) {
-                    Text("Done (${uiState.selectedContactIds.size})", fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRecipientSelectDialog = false }) {
-                    Text("Cancel", color = BentoPurpleDeep)
+                    Text("Done")
                 }
             }
         )
     }
 
-    // Review & Launch Confirmation Dialog
+    // Campaign Preview & Explicit Anti-Spam Confirmation Dialog
     if (showPreviewConfirmationDialog) {
+        var userAcknowledgedCompliance by remember { mutableStateOf(false) }
+
         AlertDialog(
             onDismissRequest = { showPreviewConfirmationDialog = false },
-            title = { Text("Confirm Campaign Launch", fontWeight = FontWeight.Bold, color = BentoPurpleDeep) },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = EmeraldPrimary)
+                    Text("Campaign Safety & Preview", fontWeight = FontWeight.Bold)
+                }
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "You are about to launch \"${uiState.campaignName.ifBlank { "Personalized Campaign" }}\" to ${uiState.selectedContactIds.size} recipient(s).",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = BentoTextPrimary
-                    )
-
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = BentoSecondaryContainer.copy(alpha = 0.6f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Sample Message Preview:", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = BentoPurpleDeep)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(uiState.previewText, style = MaterialTheme.typography.bodySmall, color = BentoTextPrimary)
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    item {
+                        Text(
+                            text = "Recipient Summary",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Total Recipients:", style = MaterialTheme.typography.bodyMedium)
+                            Text("${uiState.selectedContactIds.size}", fontWeight = FontWeight.Bold)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Delivery Mode:", style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                if (uiState.sendMethod == SendMethod.DIRECT_INTENT) "WhatsApp Intent Queue" else "WhatsApp Cloud API",
+                                fontWeight = FontWeight.Bold,
+                                color = EmeraldPrimary
+                            )
                         }
                     }
 
-                    if (uiState.sendMethod == SendMethod.DIRECT_INTENT) {
-                        Text(
-                            text = "ℹ️ Mode: WhatsApp Intent queue. You will review and confirm each message in WhatsApp.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = BentoTextSecondary
-                        )
-                    } else {
-                        Text(
-                            text = "ℹ️ Mode: WhatsApp Cloud API. Messages will be sent through your configured Meta Business account.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = BentoTextSecondary
-                        )
+                    if (uiState.nonOptedInCount > 0) {
+                        item {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                    Text(
+                                        "${uiState.nonOptedInCount} recipient(s) do not have recorded opt-in consent.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        Text("Personalized Message Preview:", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = uiState.previewText,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { userAcknowledgedCompliance = !userAcknowledgedCompliance },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = userAcknowledgedCompliance,
+                                onCheckedChange = { userAcknowledgedCompliance = it },
+                                colors = CheckboxDefaults.colors(checkedColor = EmeraldPrimary)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "I confirm these messages comply with WhatsApp Business and Anti-Spam policies and recipients have opted in.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
                 }
             },
@@ -738,15 +738,15 @@ fun CreateCampaignScreen(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary),
-                    shape = RoundedCornerShape(12.dp)
+                    enabled = userAcknowledgedCompliance && !uiState.isCreating,
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                 ) {
-                    Text("Start Sending", fontWeight = FontWeight.Bold)
+                    Text("Confirm & Launch")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showPreviewConfirmationDialog = false }) {
-                    Text("Cancel", color = BentoPurpleDeep)
+                    Text("Cancel")
                 }
             }
         )

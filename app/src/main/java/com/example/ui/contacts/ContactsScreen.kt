@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,16 +26,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.ImportContacts
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +55,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -72,6 +76,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -82,17 +87,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.Contact
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.OptInBadge
-import com.example.ui.theme.BentoAlertBg
-import com.example.ui.theme.BentoAlertText
-import com.example.ui.theme.BentoBackground
-import com.example.ui.theme.BentoBorder
-import com.example.ui.theme.BentoPurpleContainer
-import com.example.ui.theme.BentoPurpleDeep
-import com.example.ui.theme.BentoPurplePrimary
-import com.example.ui.theme.BentoSecondaryContainer
-import com.example.ui.theme.BentoTertiaryContainer
-import com.example.ui.theme.BentoTextPrimary
-import com.example.ui.theme.BentoTextSecondary
+import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.StatusFailed
+import com.example.ui.theme.StatusRead
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -132,12 +129,9 @@ fun ContactsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Contacts (${uiState.contacts.size})",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp
-                        ),
-                        color = BentoPurpleDeep
+                        text = "Contact Book (${uiState.contacts.size})",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 },
                 actions = {
@@ -152,34 +146,33 @@ fun ContactsScreen(
                         Icon(
                             imageVector = Icons.Filled.ImportContacts,
                             contentDescription = "Import from Phone",
-                            tint = BentoPurpleDeep
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                     IconButton(onClick = { showAddGroupDialog = true }) {
                         Icon(
                             imageVector = Icons.Filled.GroupAdd,
                             contentDescription = "Add Group",
-                            tint = BentoPurpleDeep
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BentoBackground
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddContactDialog = true },
-                containerColor = BentoPurplePrimary,
+                containerColor = EmeraldPrimary,
                 contentColor = Color.White,
-                shape = RoundedCornerShape(20.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Add Contact")
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = BentoBackground,
         modifier = modifier
     ) { innerPadding ->
         Column(
@@ -193,18 +186,18 @@ fun ContactsScreen(
                 onValueChange = { viewModel.onSearchQueryChange(it) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                placeholder = { Text("Search by name, phone, or company...", color = BentoTextSecondary) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = BentoPurplePrimary) },
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = { Text("Search by name, phone, or company...") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.searchQuery.isNotBlank()) {
                         IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
-                            Icon(Icons.Filled.Clear, contentDescription = "Clear", tint = BentoTextSecondary)
+                            Icon(Icons.Filled.Clear, contentDescription = "Clear")
                         }
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(14.dp)
             )
 
             // Group & Opt-in filter chips
@@ -213,18 +206,15 @@ fun ContactsScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 FilterChip(
                     selected = uiState.selectedGroupFilter == "All",
                     onClick = { viewModel.onGroupFilterChange("All") },
-                    label = { Text("All (${uiState.totalCount})", fontWeight = FontWeight.Bold) },
-                    shape = RoundedCornerShape(12.dp),
+                    label = { Text("All (${uiState.totalCount})") },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = BentoPurpleDeep,
-                        selectedLabelColor = Color.White,
-                        containerColor = BentoSecondaryContainer,
-                        labelColor = BentoPurpleDeep
+                        selectedContainerColor = EmeraldPrimary,
+                        selectedLabelColor = Color.White
                     )
                 )
 
@@ -232,13 +222,10 @@ fun ContactsScreen(
                     FilterChip(
                         selected = uiState.selectedGroupFilter == group.name,
                         onClick = { viewModel.onGroupFilterChange(group.name) },
-                        label = { Text(group.name, fontWeight = FontWeight.SemiBold) },
-                        shape = RoundedCornerShape(12.dp),
+                        label = { Text(group.name) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = BentoPurpleDeep,
-                            selectedLabelColor = Color.White,
-                            containerColor = BentoSecondaryContainer,
-                            labelColor = BentoPurpleDeep
+                            selectedContainerColor = EmeraldPrimary,
+                            selectedLabelColor = Color.White
                         )
                     )
                 }
@@ -246,23 +233,19 @@ fun ContactsScreen(
                 FilterChip(
                     selected = uiState.optInOnlyFilter,
                     onClick = { viewModel.onToggleOptInFilter() },
-                    label = { Text("Opt-In Only (${uiState.optedInCount})", fontWeight = FontWeight.Bold) },
+                    label = { Text("Opt-In Only (${uiState.optedInCount})") },
                     leadingIcon = {
                         if (uiState.optInOnlyFilter) {
                             Icon(
                                 Icons.Filled.Check,
                                 contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                                tint = Color.White
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = BentoPurplePrimary,
-                        selectedLabelColor = Color.White,
-                        containerColor = BentoTertiaryContainer,
-                        labelColor = BentoPurpleDeep
+                        selectedContainerColor = StatusRead,
+                        selectedLabelColor = Color.White
                     )
                 )
             }
@@ -280,11 +263,11 @@ fun ContactsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TextButton(onClick = { viewModel.selectAll() }) {
-                        Text("Select All", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = BentoPurplePrimary)
+                        Text("Select All", style = MaterialTheme.typography.labelMedium)
                     }
                     if (uiState.selectedContactIds.isNotEmpty()) {
                         TextButton(onClick = { viewModel.deselectAll() }) {
-                            Text("Deselect (${uiState.selectedContactIds.size})", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = BentoAlertText)
+                            Text("Deselect (${uiState.selectedContactIds.size})", style = MaterialTheme.typography.labelMedium, color = StatusFailed)
                         }
                     }
                 }
@@ -294,8 +277,8 @@ fun ContactsScreen(
                         onClick = {
                             onCreateCampaignWithContacts(uiState.selectedContactIds.toList())
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary),
-                        shape = RoundedCornerShape(14.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        shape = RoundedCornerShape(10.dp)
                     ) {
                         Icon(Icons.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -312,9 +295,9 @@ fun ContactsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = BentoPurplePrimary)
+                        CircularProgressIndicator(color = EmeraldPrimary)
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Importing device contacts securely...", style = MaterialTheme.typography.bodyMedium, color = BentoTextSecondary)
+                        Text("Importing device contacts securely...", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             } else if (uiState.contacts.isEmpty()) {
@@ -328,7 +311,7 @@ fun ContactsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(uiState.contacts, key = { it.id }) { contact ->
                         ContactItemCard(
@@ -376,23 +359,22 @@ fun ContactsScreen(
     contactToDelete?.let { contact ->
         AlertDialog(
             onDismissRequest = { contactToDelete = null },
-            title = { Text("Delete Contact?", fontWeight = FontWeight.Bold, color = BentoPurpleDeep) },
-            text = { Text("Are you sure you want to delete ${contact.name}? This will also remove them from pending campaigns.", color = BentoTextSecondary) },
+            title = { Text("Delete Contact?") },
+            text = { Text("Are you sure you want to delete ${contact.name}? This will also remove them from pending campaigns.") },
             confirmButton = {
                 Button(
                     onClick = {
                         viewModel.deleteContact(contact)
                         contactToDelete = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoAlertBg, contentColor = BentoAlertText),
-                    shape = RoundedCornerShape(12.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = StatusFailed)
                 ) {
-                    Text("Delete", fontWeight = FontWeight.Bold)
+                    Text("Delete")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { contactToDelete = null }) {
-                    Text("Cancel", color = BentoPurpleDeep)
+                    Text("Cancel")
                 }
             }
         )
@@ -404,7 +386,7 @@ fun ContactsScreen(
 
         AlertDialog(
             onDismissRequest = { showAddGroupDialog = false },
-            title = { Text("Create Contact Group", fontWeight = FontWeight.Bold, color = BentoPurpleDeep) },
+            title = { Text("Create Contact Group") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -412,14 +394,12 @@ fun ContactsScreen(
                         onValueChange = { groupName = it },
                         label = { Text("Group Name *") },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = groupDesc,
                         onValueChange = { groupDesc = it },
                         label = { Text("Description (Optional)") },
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -433,15 +413,14 @@ fun ContactsScreen(
                         }
                     },
                     enabled = groupName.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary),
-                    shape = RoundedCornerShape(12.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                 ) {
-                    Text("Create", fontWeight = FontWeight.Bold)
+                    Text("Create")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddGroupDialog = false }) {
-                    Text("Cancel", color = BentoPurpleDeep)
+                    Text("Cancel")
                 }
             }
         )
@@ -462,24 +441,23 @@ fun ContactItemCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onSelectToggle() },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) BentoPurpleContainer.copy(alpha = 0.5f)
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
             else MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(1.dp, if (isSelected) BentoPurplePrimary else BentoBorder.copy(alpha = 0.6f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
                 checked = isSelected,
                 onCheckedChange = { onSelectToggle() },
-                colors = CheckboxDefaults.colors(checkedColor = BentoPurplePrimary)
+                colors = CheckboxDefaults.colors(checkedColor = EmeraldPrimary)
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -492,7 +470,7 @@ fun ContactItemCard(
                     Text(
                         text = contact.name,
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = BentoTextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     OptInBadge(isOptedIn = contact.isOptedIn)
                 }
@@ -506,17 +484,17 @@ fun ContactItemCard(
                     Icon(
                         imageVector = Icons.Filled.Phone,
                         contentDescription = null,
-                        tint = BentoTextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(12.dp)
                     )
                     Text(
                         text = contact.phoneNumber,
                         style = MaterialTheme.typography.bodySmall,
-                        color = BentoTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                if (contact.company.isNotBlank() || contact.groupName.isNotBlank() || contact.customField.isNotBlank()) {
+                if (contact.company.isNotBlank() || contact.groupName.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -524,13 +502,13 @@ fun ContactItemCard(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = BentoSecondaryContainer
+                            color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
                                 text = contact.groupName,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                color = BentoPurpleDeep
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
@@ -538,7 +516,7 @@ fun ContactItemCard(
                             Text(
                                 text = "• ${contact.company}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = BentoTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
@@ -546,7 +524,7 @@ fun ContactItemCard(
                             Text(
                                 text = "[${contact.customField}]",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = BentoPurplePrimary
+                                color = EmeraldPrimary
                             )
                         }
                     }
@@ -557,7 +535,7 @@ fun ContactItemCard(
                 Icon(
                     imageVector = Icons.Filled.Edit,
                     contentDescription = "Edit Contact",
-                    tint = BentoPurplePrimary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -566,7 +544,7 @@ fun ContactItemCard(
                 Icon(
                     imageVector = Icons.Filled.Delete,
                     contentDescription = "Delete Contact",
-                    tint = BentoAlertText,
+                    tint = StatusFailed.copy(alpha = 0.8f),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -591,7 +569,7 @@ fun AddEditContactDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initialContact == null) "Add New Contact" else "Edit Contact", fontWeight = FontWeight.Bold, color = BentoPurpleDeep) },
+        title = { Text(if (initialContact == null) "Add New Contact" else "Edit Contact") },
         text = {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
@@ -603,7 +581,6 @@ fun AddEditContactDialog(
                         onValueChange = { name = it },
                         label = { Text("Contact Name *") },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -614,7 +591,6 @@ fun AddEditContactDialog(
                         label = { Text("WhatsApp Phone (with Country Code) *") },
                         placeholder = { Text("+14155552671") },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -624,7 +600,6 @@ fun AddEditContactDialog(
                         onValueChange = { groupName = it },
                         label = { Text("Group Name") },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -634,7 +609,6 @@ fun AddEditContactDialog(
                         onValueChange = { company = it },
                         label = { Text("Company / Organization ({company})") },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -645,7 +619,6 @@ fun AddEditContactDialog(
                         label = { Text("Custom Variable Value ({custom_field})") },
                         placeholder = { Text("e.g., Tier, Role, OrderID") },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -658,17 +631,17 @@ fun AddEditContactDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Marketing Consent / Opt-In", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text("Marketing Consent / Opt-In", style = MaterialTheme.typography.titleSmall)
                             Text(
                                 "Contact has granted permission to receive WhatsApp messages.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = BentoTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Switch(
                             checked = isOptedIn,
                             onCheckedChange = { isOptedIn = it },
-                            colors = SwitchDefaults.colors(checkedThumbColor = BentoPurplePrimary, checkedTrackColor = BentoPurpleContainer)
+                            colors = SwitchDefaults.colors(checkedThumbColor = EmeraldPrimary)
                         )
                     }
                 }
@@ -677,7 +650,6 @@ fun AddEditContactDialog(
                         value = notes,
                         onValueChange = { notes = it },
                         label = { Text("Internal Notes") },
-                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -700,15 +672,14 @@ fun AddEditContactDialog(
                     }
                 },
                 enabled = name.isNotBlank() && phone.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary),
-                shape = RoundedCornerShape(12.dp)
+                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
             ) {
-                Text("Save", fontWeight = FontWeight.Bold)
+                Text("Save")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = BentoPurpleDeep)
+                Text("Cancel")
             }
         }
     )

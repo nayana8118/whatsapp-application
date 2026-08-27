@@ -76,8 +76,8 @@ fun WhatsBulkApp() {
                 exit = slideOutVertically(targetOffsetY = { it })
             ) {
                 NavigationBar(
-                    containerColor = com.example.ui.theme.BentoSurfaceVariant,
-                    contentColor = com.example.ui.theme.BentoTextPrimary
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
                 ) {
                     Screen.bottomNavItems.forEach { screen ->
                         val selected = currentRoute == screen.route
@@ -91,7 +91,7 @@ fun WhatsBulkApp() {
                             label = {
                                 Text(
                                     text = screen.title,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
                             selected = selected,
@@ -107,11 +107,9 @@ fun WhatsBulkApp() {
                                 }
                             },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = com.example.ui.theme.BentoPurpleDeep,
-                                selectedTextColor = com.example.ui.theme.BentoPurpleDeep,
-                                indicatorColor = com.example.ui.theme.BentoPurpleContainer,
-                                unselectedIconColor = com.example.ui.theme.BentoTextSecondary,
-                                unselectedTextColor = com.example.ui.theme.BentoTextSecondary
+                                selectedIconColor = EmeraldDark,
+                                selectedTextColor = EmeraldDark,
+                                indicatorColor = EmeraldPrimary.copy(alpha = 0.18f)
                             )
                         )
                     }

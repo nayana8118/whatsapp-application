@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,16 +49,7 @@ import com.example.data.model.CampaignStatus
 import com.example.data.model.RecipientStatus
 import com.example.data.model.SendMethod
 import com.example.service.MessagePersonalizer
-import com.example.ui.theme.BentoAlertBg
-import com.example.ui.theme.BentoAlertText
-import com.example.ui.theme.BentoBorder
-import com.example.ui.theme.BentoPurpleContainer
-import com.example.ui.theme.BentoPurpleDeep
-import com.example.ui.theme.BentoPurpleLight
-import com.example.ui.theme.BentoPurplePrimary
-import com.example.ui.theme.BentoPurpleText
-import com.example.ui.theme.BentoSecondaryContainer
-import com.example.ui.theme.BentoTertiaryContainer
+import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.StatusDelivered
 import com.example.ui.theme.StatusFailed
 import com.example.ui.theme.StatusPending
@@ -74,77 +64,68 @@ fun StatCard(
     icon: ImageVector,
     iconColor: Color,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    borderColor: Color? = BentoBorder,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null
 ) {
     Card(
         modifier = modifier
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = borderColor?.let { BorderStroke(1.dp, it.copy(alpha = 0.6f)) },
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = title.uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                        fontSize = 11.sp
-                    ),
-                    color = contentColor.copy(alpha = 0.75f)
-                )
-
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(iconColor.copy(alpha = 0.18f)),
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(iconColor.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            Column {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            if (subtitle != null) {
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = value,
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp
-                    ),
-                    color = contentColor
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = iconColor
                 )
-
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = contentColor.copy(alpha = 0.8f)
-                    )
-                }
             }
         }
     }
@@ -153,17 +134,17 @@ fun StatCard(
 @Composable
 fun RecipientStatusBadge(status: RecipientStatus, modifier: Modifier = Modifier) {
     val (bgColor, textColor, icon, label) = when (status) {
-        RecipientStatus.PENDING -> Quad(BentoSecondaryContainer, BentoPurpleDeep, Icons.Filled.HourglassTop, "Pending")
-        RecipientStatus.SENT -> Quad(BentoPurpleContainer, BentoPurpleDeep, Icons.Filled.Send, "Sent")
-        RecipientStatus.DELIVERED -> Quad(BentoSecondaryContainer, BentoPurpleDeep, Icons.Filled.CheckCircle, "Delivered")
-        RecipientStatus.READ -> Quad(BentoPurpleLight.copy(alpha = 0.5f), BentoPurpleDeep, Icons.Filled.MarkEmailRead, "Read")
-        RecipientStatus.FAILED -> Quad(BentoAlertBg, BentoAlertText, Icons.Filled.Error, "Failed")
-        RecipientStatus.SKIPPED -> Quad(Color(0xFFE6E1E5), Color(0xFF49454F), Icons.Filled.Info, "Skipped")
+        RecipientStatus.PENDING -> Quad(StatusPending.copy(alpha = 0.12f), StatusPending, Icons.Filled.HourglassTop, "Pending")
+        RecipientStatus.SENT -> Quad(StatusSent.copy(alpha = 0.12f), StatusSent, Icons.Filled.Send, "Sent")
+        RecipientStatus.DELIVERED -> Quad(StatusDelivered.copy(alpha = 0.12f), StatusDelivered, Icons.Filled.CheckCircle, "Delivered")
+        RecipientStatus.READ -> Quad(StatusRead.copy(alpha = 0.12f), StatusRead, Icons.Filled.MarkEmailRead, "Read")
+        RecipientStatus.FAILED -> Quad(StatusFailed.copy(alpha = 0.12f), StatusFailed, Icons.Filled.Error, "Failed")
+        RecipientStatus.SKIPPED -> Quad(Color.Gray.copy(alpha = 0.12f), Color.Gray, Icons.Filled.Info, "Skipped")
     }
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(8.dp),
         color = bgColor
     ) {
         Row(
@@ -179,7 +160,7 @@ fun RecipientStatusBadge(status: RecipientStatus, modifier: Modifier = Modifier)
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = textColor
             )
         }
@@ -191,12 +172,12 @@ private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, v
 @Composable
 fun CampaignStatusBadge(status: CampaignStatus, modifier: Modifier = Modifier) {
     val (bgColor, textColor, label) = when (status) {
-        CampaignStatus.DRAFT -> Triple(BentoSecondaryContainer, BentoPurpleDeep, "Draft")
-        CampaignStatus.SCHEDULED -> Triple(BentoTertiaryContainer, BentoPurpleDeep, "Scheduled")
-        CampaignStatus.IN_PROGRESS -> Triple(BentoPurpleLight, BentoPurpleDeep, "LIVE")
-        CampaignStatus.COMPLETED -> Triple(BentoPurpleContainer, BentoPurpleDeep, "Completed")
-        CampaignStatus.CANCELLED -> Triple(Color(0xFFE6E1E5), Color(0xFF49454F), "Cancelled")
-        CampaignStatus.FAILED -> Triple(BentoAlertBg, BentoAlertText, "Failed")
+        CampaignStatus.DRAFT -> Triple(Color.Gray.copy(alpha = 0.15f), Color.DarkGray, "Draft")
+        CampaignStatus.SCHEDULED -> Triple(StatusScheduled.copy(alpha = 0.15f), StatusScheduled, "Scheduled")
+        CampaignStatus.IN_PROGRESS -> Triple(StatusSent.copy(alpha = 0.15f), StatusSent, "In Progress")
+        CampaignStatus.COMPLETED -> Triple(EmeraldPrimary.copy(alpha = 0.15f), EmeraldPrimary, "Completed")
+        CampaignStatus.CANCELLED -> Triple(Color.Gray.copy(alpha = 0.15f), Color.Gray, "Cancelled")
+        CampaignStatus.FAILED -> Triple(StatusFailed.copy(alpha = 0.15f), StatusFailed, "Failed")
     }
 
     Surface(
@@ -206,9 +187,9 @@ fun CampaignStatusBadge(status: CampaignStatus, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
             color = textColor,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }
 }
@@ -223,7 +204,7 @@ fun MethodBadge(sendMethod: SendMethod, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        color = BentoSecondaryContainer
+        color = MaterialTheme.colorScheme.secondaryContainer
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -234,12 +215,12 @@ fun MethodBadge(sendMethod: SendMethod, modifier: Modifier = Modifier) {
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(12.dp),
-                tint = BentoPurpleDeep
+                tint = MaterialTheme.colorScheme.onSecondaryContainer
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = BentoPurpleDeep
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
     }
@@ -248,8 +229,8 @@ fun MethodBadge(sendMethod: SendMethod, modifier: Modifier = Modifier) {
 @Composable
 fun OptInBadge(isOptedIn: Boolean, modifier: Modifier = Modifier) {
     val text = if (isOptedIn) "Opted-In" else "No Consent"
-    val color = if (isOptedIn) BentoPurpleDeep else BentoAlertText
-    val bg = if (isOptedIn) BentoPurpleContainer else BentoAlertBg
+    val color = if (isOptedIn) StatusRead else StatusFailed
+    val bg = if (isOptedIn) StatusRead.copy(alpha = 0.12f) else StatusFailed.copy(alpha = 0.12f)
 
     Surface(
         modifier = modifier,
@@ -257,9 +238,9 @@ fun OptInBadge(isOptedIn: Boolean, modifier: Modifier = Modifier) {
         color = bg
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -269,7 +250,7 @@ fun OptInBadge(isOptedIn: Boolean, modifier: Modifier = Modifier) {
             )
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
                 color = color
             )
         }
@@ -285,32 +266,31 @@ fun VariableChipRow(
     Column(modifier = modifier) {
         Text(
             text = "Tap variable to insert into message:",
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             MessagePersonalizer.AVAILABLE_VARIABLES.forEach { (variable, description) ->
                 AssistChip(
                     onClick = { onVariableSelected(variable) },
-                    label = { Text(variable, fontWeight = FontWeight.Bold, color = BentoPurpleDeep) },
+                    label = { Text(variable, fontWeight = FontWeight.SemiBold) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Add,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp),
-                            tint = BentoPurplePrimary
+                            tint = EmeraldPrimary
                         )
                     },
                     colors = AssistChipDefaults.assistChipColors(
-                        containerColor = BentoSecondaryContainer,
-                        labelColor = BentoPurpleDeep
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                        labelColor = MaterialTheme.colorScheme.onSurface
                     ),
-                    shape = RoundedCornerShape(12.dp),
-                    border = null
+                    shape = RoundedCornerShape(8.dp)
                 )
             }
         }
@@ -319,32 +299,31 @@ fun VariableChipRow(
 
 @Composable
 fun PolicyWarningBanner(
-    text: String = "Policy Compliance: Ensure recipients have provided prior opt-in consent for WhatsApp marketing messages to prevent account restrictions.",
+    text: String = "Policy Compliance: Ensure recipients have provided prior opt-in consent for WhatsApp marketing messages. Avoid unsolicited broadcasts to prevent account restrictions.",
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = BentoAlertBg.copy(alpha = 0.55f)
-        ),
-        border = BorderStroke(1.dp, BentoAlertBg)
+            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+        )
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
                 imageVector = Icons.Filled.Warning,
                 contentDescription = null,
-                tint = BentoAlertText,
+                tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp)
             )
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                color = BentoAlertText
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer
             )
         }
     }
@@ -368,14 +347,14 @@ fun EmptyStateView(
             modifier = Modifier
                 .size(72.dp)
                 .clip(CircleShape)
-                .background(BentoSecondaryContainer),
+                .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(36.dp),
-                tint = BentoPurpleDeep
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -394,4 +373,3 @@ fun EmptyStateView(
         )
     }
 }
-

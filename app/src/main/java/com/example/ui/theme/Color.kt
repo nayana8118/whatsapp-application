@@ -2,44 +2,30 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Bento Grid Design Palette
-val BentoPurplePrimary = Color(0xFF6750A4)
-val BentoPurpleDeep = Color(0xFF21005D)
-val BentoPurpleText = Color(0xFF381E72)
-val BentoPurpleContainer = Color(0xFFEADDFF)
-val BentoPurpleLight = Color(0xFFD0BCFF)
+// WhatsApp / Professional Emerald Brand Palette
+val EmeraldPrimary = Color(0xFF008069)
+val EmeraldDark = Color(0xFF005C4B)
+val EmeraldLight = Color(0xFF25D366)
+val TealAccent = Color(0xFF075E54)
+val MintSecondary = Color(0xFF128C7E)
+val LightMintContainer = Color(0xFFD8F3DC)
+val OnMintContainer = Color(0xFF002114)
 
-val BentoSecondary = Color(0xFF625B71)
-val BentoSecondaryContainer = Color(0xFFE8DEF8)
-val BentoOnSecondaryContainer = Color(0xFF1D192B)
+val DarkSurface = Color(0xFF111B21)
+val DarkSurfaceVariant = Color(0xFF202C33)
+val DarkBackground = Color(0xFF0C1317)
+val DarkTextPrimary = Color(0xFFE9EDEF)
+val DarkTextSecondary = Color(0xFF8696A0)
 
-val BentoTertiary = Color(0xFF7D5260)
-val BentoTertiaryContainer = Color(0xFFFFD8E4)
-val BentoOnTertiaryContainer = Color(0xFF31111D)
+val LightBackground = Color(0xFFF0F2F5)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFEFEAE2)
+val LightTextPrimary = Color(0xFF111B21)
+val LightTextSecondary = Color(0xFF667781)
 
-val BentoAlertBg = Color(0xFFF2B8B5)
-val BentoAlertText = Color(0xFF601410)
-
-val BentoBackground = Color(0xFFFEF7FF)
-val BentoTextPrimary = Color(0xFF1D1B20)
-val BentoTextSecondary = Color(0xFF49454F)
-val BentoSurface = Color(0xFFFFFFFF)
-val BentoSurfaceVariant = Color(0xFFF3EDF7)
-val BentoBorder = Color(0xFFCAC4D0)
-val BentoTrack = Color(0xFFE6E1E5)
-
-// Status Indicators
-val StatusSent = Color(0xFF6750A4)
-val StatusDelivered = Color(0xFF2E7D32)
-val StatusRead = Color(0xFF00796B)
-val StatusFailed = Color(0xFFB3261E)
-val StatusPending = Color(0xFFE65100)
-val StatusScheduled = Color(0xFF6750A4)
-
-// Legacy Aliases for backwards compatibility
-val EmeraldPrimary = BentoPurplePrimary
-val EmeraldDark = BentoPurpleDeep
-val EmeraldLight = BentoPurpleLight
-val LightMintContainer = BentoPurpleContainer
-val OnMintContainer = BentoPurpleDeep
-
+val StatusSent = Color(0xFF0288D1)
+val StatusDelivered = Color(0xFF00796B)
+val StatusRead = Color(0xFF2E7D32)
+val StatusFailed = Color(0xFFD32F2F)
+val StatusPending = Color(0xFFED6C02)
+val StatusScheduled = Color(0xFF7B1FA2)

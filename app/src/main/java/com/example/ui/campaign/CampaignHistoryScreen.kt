@@ -1,6 +1,5 @@
 package com.example.ui.campaign
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,13 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -43,9 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,15 +55,10 @@ import com.example.data.model.SendMethod
 import com.example.ui.components.CampaignStatusBadge
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.MethodBadge
-import com.example.ui.theme.BentoAlertText
-import com.example.ui.theme.BentoBackground
-import com.example.ui.theme.BentoBorder
-import com.example.ui.theme.BentoPurpleDeep
-import com.example.ui.theme.BentoPurplePrimary
-import com.example.ui.theme.BentoSecondaryContainer
-import com.example.ui.theme.BentoTextPrimary
-import com.example.ui.theme.BentoTextSecondary
-import com.example.ui.theme.BentoTrack
+import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.StatusFailed
+import com.example.ui.theme.StatusRead
+import com.example.ui.theme.StatusSent
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -86,20 +80,16 @@ fun CampaignHistoryScreen(
                 title = {
                     Text(
                         text = "Campaign History",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp
-                        ),
-                        color = BentoPurpleDeep
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BentoBackground
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = BentoBackground,
         modifier = modifier
     ) { innerPadding ->
         Column(
@@ -111,33 +101,27 @@ fun CampaignHistoryScreen(
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 FilterChip(
                     selected = uiState.filterStatus == null,
                     onClick = { viewModel.setFilterStatus(null) },
-                    label = { Text("All", fontWeight = FontWeight.Bold) },
-                    shape = RoundedCornerShape(12.dp),
+                    label = { Text("All") },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = BentoPurpleDeep,
-                        selectedLabelColor = Color.White,
-                        containerColor = BentoSecondaryContainer,
-                        labelColor = BentoPurpleDeep
+                        selectedContainerColor = EmeraldPrimary,
+                        selectedLabelColor = Color.White
                     )
                 )
                 CampaignStatus.values().forEach { status ->
                     FilterChip(
                         selected = uiState.filterStatus == status,
                         onClick = { viewModel.setFilterStatus(status) },
-                        label = { Text(status.name.lowercase().replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.SemiBold) },
-                        shape = RoundedCornerShape(12.dp),
+                        label = { Text(status.name.lowercase().replaceFirstChar { it.uppercase() }) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = BentoPurpleDeep,
-                            selectedLabelColor = Color.White,
-                            containerColor = BentoSecondaryContainer,
-                            labelColor = BentoPurpleDeep
+                            selectedContainerColor = EmeraldPrimary,
+                            selectedLabelColor = Color.White
                         )
                     )
                 }
@@ -145,7 +129,7 @@ fun CampaignHistoryScreen(
 
             if (uiState.isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = BentoPurplePrimary)
+                    CircularProgressIndicator(color = EmeraldPrimary)
                 }
             } else if (uiState.campaigns.isEmpty()) {
                 EmptyStateView(
@@ -158,7 +142,7 @@ fun CampaignHistoryScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(uiState.campaigns, key = { it.id }) { campaign ->
                         CampaignHistoryCard(
@@ -195,10 +179,9 @@ fun CampaignHistoryCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.6f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -213,7 +196,6 @@ fun CampaignHistoryCard(
                 Text(
                     text = campaign.name,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = BentoTextPrimary,
                     modifier = Modifier.weight(1f)
                 )
                 CampaignStatusBadge(status = campaign.status)
@@ -224,7 +206,7 @@ fun CampaignHistoryCard(
             Text(
                 text = campaign.messageBody,
                 style = MaterialTheme.typography.bodySmall,
-                color = BentoTextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2
             )
 
@@ -235,14 +217,12 @@ fun CampaignHistoryCard(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(CircleShape),
-                color = BentoPurplePrimary,
-                trackColor = BentoTrack,
-                strokeCap = StrokeCap.Round
+                    .height(6.dp),
+                color = EmeraldPrimary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -257,33 +237,22 @@ fun CampaignHistoryCard(
                     Text(
                         text = "${campaign.sentCount}/${campaign.totalRecipients} sent",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = BentoTextSecondary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     if (campaign.failedCount > 0) {
                         Text(
                             text = "(${campaign.failedCount} failed)",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = BentoAlertText
+                            color = StatusFailed
                         )
                     }
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = formattedDate,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = BentoTextSecondary
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = "Details",
-                        tint = BentoTextSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                Text(
+                    text = formattedDate,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             // If In Progress or Draft with Direct Intent, show quick resume button
@@ -294,8 +263,8 @@ fun CampaignHistoryCard(
                     horizontalArrangement = Arrangement.End
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = BentoPurplePrimary,
+                        shape = RoundedCornerShape(8.dp),
+                        color = EmeraldPrimary,
                         modifier = Modifier.clickable {
                             if (campaign.sendMethod == SendMethod.DIRECT_INTENT) {
                                 onContinueQueue()
@@ -305,7 +274,7 @@ fun CampaignHistoryCard(
                         }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {

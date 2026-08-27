@@ -1,6 +1,5 @@
 package com.example.ui.settings
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,17 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.AppSettings
-import com.example.ui.theme.BentoAlertBg
-import com.example.ui.theme.BentoAlertText
-import com.example.ui.theme.BentoBackground
-import com.example.ui.theme.BentoBorder
-import com.example.ui.theme.BentoPurpleContainer
-import com.example.ui.theme.BentoPurpleDeep
-import com.example.ui.theme.BentoPurplePrimary
-import com.example.ui.theme.BentoSecondaryContainer
-import com.example.ui.theme.BentoTertiaryContainer
-import com.example.ui.theme.BentoTextPrimary
-import com.example.ui.theme.BentoTextSecondary
+import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.StatusFailed
 import com.example.ui.theme.StatusRead
 import com.example.ui.theme.StatusSent
@@ -114,20 +103,16 @@ fun SettingsScreen(
                 title = {
                     Text(
                         text = "Settings & Compliance",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp
-                        ),
-                        color = BentoPurpleDeep
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BentoBackground
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = BentoBackground,
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
@@ -139,35 +124,32 @@ fun SettingsScreen(
         ) {
             // Anti-Spam Safeguards & Delays
             item {
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Safety & Anti-Spam Throttling",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = BentoPurpleDeep
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }
 
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.6f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Filled.Speed, contentDescription = null, tint = BentoPurplePrimary)
-                            Text("Inter-Message Delay (Pacing)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextPrimary)
+                            Icon(Icons.Filled.Speed, contentDescription = null, tint = EmeraldPrimary)
+                            Text("Inter-Message Delay (Pacing)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Current delay: ${delaySeconds.toInt()} seconds between messages. Helps prevent triggering WhatsApp rate limits.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = BentoTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Slider(
                             value = delaySeconds,
@@ -175,9 +157,8 @@ fun SettingsScreen(
                             valueRange = 1f..15f,
                             steps = 13,
                             colors = SliderDefaults.colors(
-                                thumbColor = BentoPurplePrimary,
-                                activeTrackColor = BentoPurplePrimary,
-                                inactiveTrackColor = BentoPurpleContainer
+                                thumbColor = EmeraldPrimary,
+                                activeTrackColor = EmeraldPrimary
                             )
                         )
 
@@ -189,17 +170,17 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Enforce Opt-In Only", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextPrimary)
+                                Text("Enforce Opt-In Only", style = MaterialTheme.typography.titleSmall)
                                 Text(
                                     "Automatically exclude non-consented contacts from campaigns",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = BentoTextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Switch(
                                 checked = enforceOptIn,
                                 onCheckedChange = { enforceOptIn = it },
-                                colors = SwitchDefaults.colors(checkedThumbColor = BentoPurplePrimary, checkedTrackColor = BentoPurpleContainer)
+                                colors = SwitchDefaults.colors(checkedThumbColor = EmeraldPrimary)
                             )
                         }
 
@@ -211,17 +192,17 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Prefer WhatsApp Business App", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = BentoTextPrimary)
+                                Text("Prefer WhatsApp Business App", style = MaterialTheme.typography.titleSmall)
                                 Text(
                                     "Route intents through WhatsApp Business if installed on this device",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = BentoTextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Switch(
                                 checked = preferBusiness,
                                 onCheckedChange = { preferBusiness = it },
-                                colors = SwitchDefaults.colors(checkedThumbColor = BentoPurplePrimary, checkedTrackColor = BentoPurpleContainer)
+                                colors = SwitchDefaults.colors(checkedThumbColor = EmeraldPrimary)
                             )
                         }
                     }
@@ -232,18 +213,15 @@ fun SettingsScreen(
             item {
                 Text(
                     text = "WhatsApp Business Cloud API (Mode B)",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = BentoPurpleDeep
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }
 
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.6f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -251,13 +229,12 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = "Meta Graph API Credentials",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = BentoTextPrimary
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
                             text = "Credentials are stored securely in local app storage and used exclusively to communicate with https://graph.facebook.com/v19.0/.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = BentoTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         OutlinedTextField(
@@ -266,7 +243,6 @@ fun SettingsScreen(
                             label = { Text("Phone Number ID") },
                             placeholder = { Text("e.g. 109876543210987") },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -276,14 +252,12 @@ fun SettingsScreen(
                             label = { Text("Permanent / System User Access Token") },
                             placeholder = { Text("EAAB...") },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
                             visualTransformation = if (showToken) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { showToken = !showToken }) {
                                     Icon(
                                         imageVector = if (showToken) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                        contentDescription = "Toggle token visibility",
-                                        tint = BentoTextSecondary
+                                        contentDescription = "Toggle token visibility"
                                     )
                                 }
                             },
@@ -295,7 +269,6 @@ fun SettingsScreen(
                             onValueChange = { wabaId = it },
                             label = { Text("WhatsApp Business Account ID (Optional)") },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -308,16 +281,16 @@ fun SettingsScreen(
                                     viewModel.testCloudApiConnection(phoneNumberId.trim(), accessToken.trim())
                                 },
                                 enabled = !uiState.isTestingApi && phoneNumberId.isNotBlank() && accessToken.isNotBlank(),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(10.dp)
                             ) {
                                 if (uiState.isTestingApi) {
-                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = BentoPurplePrimary)
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Testing...", color = BentoPurplePrimary)
+                                    Text("Testing...")
                                 } else {
-                                    Icon(Icons.Filled.Cloud, contentDescription = null, modifier = Modifier.size(16.dp), tint = BentoPurplePrimary)
+                                    Icon(Icons.Filled.Cloud, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Test Connection", color = BentoPurplePrimary, fontWeight = FontWeight.Bold)
+                                    Text("Test Connection")
                                 }
                             }
                         }
@@ -325,25 +298,25 @@ fun SettingsScreen(
                         // Test API Result Banner
                         uiState.testApiResult?.let { result ->
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (uiState.testApiSuccess == true) BentoSecondaryContainer else BentoAlertBg,
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (uiState.testApiSuccess == true) StatusRead.copy(alpha = 0.12f) else StatusFailed.copy(alpha = 0.12f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(12.dp),
+                                    modifier = Modifier.padding(10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (uiState.testApiSuccess == true) Icons.Filled.CheckCircle else Icons.Filled.Error,
                                         contentDescription = null,
-                                        tint = if (uiState.testApiSuccess == true) BentoPurpleDeep else BentoAlertText,
+                                        tint = if (uiState.testApiSuccess == true) StatusRead else StatusFailed,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
                                         text = result,
-                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                        color = if (uiState.testApiSuccess == true) BentoPurpleDeep else BentoAlertText
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (uiState.testApiSuccess == true) StatusRead else StatusFailed
                                     )
                                 }
                             }
@@ -356,18 +329,15 @@ fun SettingsScreen(
             item {
                 Text(
                     text = "Policy & Compliance Reference",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = BentoPurpleDeep
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }
 
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = BentoSecondaryContainer),
-                    border = BorderStroke(1.dp, BentoBorder.copy(alpha = 0.5f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -377,8 +347,8 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Filled.Shield, contentDescription = null, tint = BentoPurpleDeep)
-                            Text("Best Practices for Delivery", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = BentoPurpleDeep)
+                            Icon(Icons.Filled.Shield, contentDescription = null, tint = EmeraldPrimary)
+                            Text("Best Practices for Delivery", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
                         }
 
                         Text(
@@ -387,7 +357,7 @@ fun SettingsScreen(
                                     "3. Personalized Content: Use {name} and {company} tags to keep messages relevant and avoid generic blast appearance.\n" +
                                     "4. Rate Limits: Avoid rapid successive sends. Maintain a 3-5s pause between recipient chats in Mode A to protect account reputation.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = BentoTextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 18.sp
                         )
                     }
@@ -412,8 +382,8 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoPurplePrimary)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                 ) {
                     Icon(Icons.Filled.Save, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
